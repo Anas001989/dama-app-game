@@ -137,6 +137,7 @@
 .side-back:visited,
 .side-back:hover,
 .side-back:active {
+  box-sizing: border-box;
   display: inline-block;
   margin-top: 22px;
   padding: 10px 18px;
@@ -469,7 +470,12 @@
     height: 36px;
   }
 
-  .side-back {
+  .side-back,
+  .side-back:link,
+  .side-back:visited,
+  .side-back:hover,
+  .side-back:active,
+  .side-back:focus-visible {
     margin-top: 12px;
     padding: 8px 16px;
   }

@@ -7,7 +7,6 @@ import App from '../App.jsx'
 
 const PAGES = [
   ['/play-online', 'Play Online'],
-  ['/demo', 'Demo'],
   ['/settings', 'Settings'],
   ['/info', 'Info'],
 ]

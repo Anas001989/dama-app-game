@@ -72,10 +72,23 @@ describe('DamaGame dialogs', () => {
     expect(screen.getAllByText('Draw by agreement').length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
+    expect(within(document.querySelector('.result-banner')).getByRole('button', { name: 'Exit' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.getByText('Black to move')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Play again' })).not.toBeInTheDocument()
+  })
+
+  it('returns home from the result dialog Exit button', async () => {
+    const user = userEvent.setup()
+    renderGame()
+    await moveGoldForward(user)
+
+    await user.click(screen.getByRole('button', { name: 'Draw' }))
+    await user.click(within(screen.getByRole('dialog', { name: 'Are you sure?' })).getByRole('button', { name: 'Draw' }))
+    await user.click(within(document.querySelector('.result-banner')).getByRole('button', { name: 'Exit' }))
+
+    expect(screen.getByText('Home screen')).toBeInTheDocument()
   })
 
   it('asks before exiting and returns home only after confirmation', async () => {

@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 
 const PAGES = [
   { path: '/play-online', title: 'Play Online', homeLabel: 'Play Online' },
-  { path: '/demo', title: 'Demo', homeLabel: 'Demo' },
   { path: '/settings', title: 'Settings', homeLabel: 'Settings' },
   { path: '/info', title: 'Info', homeLabel: 'Info' },
 ]

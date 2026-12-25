@@ -2,9 +2,9 @@ import { Link } from 'react-router'
 
 const OPTIONS = [
   { to: '/play-with-device', label: 'Play with device' },
-  { to: '/play-online', label: 'Play Online' },
   { to: '/two-players', label: 'Two players' },
-  { to: '/demo', label: 'Demo' },
+  { to: '/demo', label: 'Device VS Device' },
+  { to: '/play-online', label: 'Play Online' },
   { to: '/settings', label: 'Settings' },
   { to: '/info', label: 'Info' },
 ]
