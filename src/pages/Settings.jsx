@@ -1,5 +1,7 @@
+import ComingSoon from './ComingSoon.jsx'
+
 function Settings() {
-  return <div>Settings!</div>
+  return <ComingSoon title="Settings" />
 }
 
 export default Settings

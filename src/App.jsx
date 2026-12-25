@@ -1,8 +1,8 @@
 import { Route, Routes } from 'react-router'
 import Board from './pages/Board.jsx'
+import ComingSoon from './pages/ComingSoon.jsx'
 import Home from './pages/Home.jsx'
 import PlayWithDevice from './pages/PlayWithDevice.jsx'
-import Settings from './pages/Settings.jsx'
 import backg from './images/bg/wooden_bg.jpg'
 
 function App() {
@@ -12,11 +12,11 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/play-with-device" element={<PlayWithDevice />} />
-        <Route path="/play-online" element={<Settings />} />
+        <Route path="/play-online" element={<ComingSoon title="Play Online" />} />
         <Route path="/two-players" element={<Board />} />
-        <Route path="/demo" element={<Settings />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/info" element={<Settings />} />
+        <Route path="/demo" element={<ComingSoon title="Demo" />} />
+        <Route path="/settings" element={<ComingSoon title="Settings" />} />
+        <Route path="/info" element={<ComingSoon title="Info" />} />
         <Route path="/board" element={<Board />} />
       </Routes>
     </div>
