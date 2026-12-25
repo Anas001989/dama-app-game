@@ -10,7 +10,7 @@ function Home() {
         <Link to="/play-online">Board</Link>
       </div>
       <div>
-        <Link to="/two-players">Board</Link>
+        <Link to="/two-players">Two players</Link>
       </div>
       <div>
         <Link to="/demo">Board</Link>

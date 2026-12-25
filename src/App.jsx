@@ -12,7 +12,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/play-with-device" element={<Settings />} />
         <Route path="/play-online" element={<Settings />} />
-        <Route path="/two-players" element={<Settings />} />
+        <Route path="/two-players" element={<Board />} />
         <Route path="/demo" element={<Settings />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/info" element={<Settings />} />

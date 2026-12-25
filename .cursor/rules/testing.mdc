@@ -1,0 +1,21 @@
+---
+description: Keep unit, integration, UI, and end-to-end tests in sync with app changes
+alwaysApply: true
+---
+
+# Testing
+
+Add or update tests for every behavior change. Run them while building a feature and again before any commit.
+
+- Rules and game-state logic: unit tests in `src/game/*.test.js`
+- Component dialogs and controls: UI tests in `src/**/*.ui.test.jsx`
+- Page flows across components: integration tests in `src/**/*.integration.test.jsx`
+- Full user journeys in the browser: Playwright tests in `e2e/*.spec.js`
+
+Commands:
+
+- `npm test` — unit, UI, and integration tests
+- `npm run test:e2e` — end-to-end tests
+- `npm run test:all` — both suites
+
+Do not commit a feature or fix until the relevant new tests exist and `npm run test:all` passes.

@@ -16,14 +16,11 @@ html, body, #app, #root, #root>div, #app>div {
   background-color: black;
 }
 .bg{
-  /*background-image: url("./images/bg/wooden_bg.jpg");
-  background-repeat: no-repeat;
-  background-position-x: center;
-  background-size: cover;
-*/
     height: 100%;
+    width: 100%;
+    object-fit: cover;
     position: absolute;
-
+    inset: 0;
 }
 
 code {

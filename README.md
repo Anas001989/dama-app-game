@@ -17,3 +17,6 @@ The development server starts at [http://localhost:5173](http://localhost:5173).
 - `npm run build` — create a production build in `dist`
 - `npm run preview` — preview the production build locally
 - `npm run lint` — run Oxlint
+- `npm test` — run unit, UI, and integration tests
+- `npm run test:e2e` — run Playwright end-to-end tests
+- `npm run test:all` — run every test suite

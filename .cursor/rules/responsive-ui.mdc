@@ -1,0 +1,14 @@
+---
+description: Keep UI components and dialogs usable on every screen size
+alwaysApply: true
+---
+
+# Responsive UI
+
+Every new or changed UI component, dialog, and control must work on mobile, tablet, and desktop, including portrait and landscape.
+
+- Size with flexible units: `%`, `min()`, `max()`, `clamp()`, `dvh`, and `minmax()`. Avoid fixed widths that can overflow.
+- Use `box-sizing: border-box` on panels and dialogs so padding stays inside the width.
+- Keep dialogs within the viewport, including safe-area insets. Keep primary actions visible without clipping; wrap or scroll only when space is still tight.
+- Check phone (~390px), small phone (~320px), phone landscape, iPad portrait and landscape, and desktop before finishing UI work.
+- Add or update Playwright coverage when a layout or dialog size changes.
