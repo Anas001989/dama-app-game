@@ -4,7 +4,7 @@ function Home() {
   return (
     <div className="home">
       <div>
-        <Link to="/play-with-device">play with device</Link>
+        <Link to="/play-with-device">Play with device</Link>
       </div>
       <div>
         <Link to="/play-online">Board</Link>
