@@ -32,6 +32,7 @@ test('two players can cancel or confirm the new dialogs', async ({ page }) => {
   await page.getByRole('button', { name: 'Draw' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Draw' }).click()
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible()
+  await expect(page.locator('.result-banner').getByRole('button', { name: 'Exit' })).toBeVisible()
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByText('Black to move')).toBeVisible()
 
@@ -55,5 +56,13 @@ test('confirming New resets the board and Exit returns home', async ({ page }) =
 
   await page.getByRole('button', { name: 'Exit' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Exit' }).click()
+  await expect(page.getByRole('link', { name: 'Two players' })).toBeVisible()
+})
+
+test('result dialog Exit returns home', async ({ page }) => {
+  await startGoldGame(page)
+  await page.getByRole('button', { name: 'Draw' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Draw' }).click()
+  await page.locator('.result-banner').getByRole('button', { name: 'Exit' }).click()
   await expect(page.getByRole('link', { name: 'Two players' })).toBeVisible()
 })

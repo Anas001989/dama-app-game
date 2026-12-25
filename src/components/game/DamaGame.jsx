@@ -29,7 +29,7 @@ function viewIndex(index, flipped) {
   return flipped ? 63 - index : index
 }
 
-function statusText(game, thinking) {
+function statusText(game, thinking, paused = false, vsDemo = false) {
   if (game.status === 'white-win') return 'Gold wins'
   if (game.status === 'black-win') return 'Black wins'
   if (game.status === 'draw') {
@@ -37,7 +37,11 @@ function statusText(game, thinking) {
     if (game.drawReason === 'repetition') return 'Draw: threefold repetition'
     return 'Draw by agreement'
   }
-  if (thinking) return 'Device is thinking'
+  if (paused) return 'Device VS Device paused'
+  if (thinking) {
+    if (vsDemo) return game.turn === WHITE ? 'Gold is thinking' : 'Black is thinking'
+    return 'Device is thinking'
+  }
   return game.turn === WHITE ? 'Gold to move' : 'Black to move'
 }
 
@@ -70,12 +74,15 @@ function DamaGame({
   const [confirmAction, setConfirmAction] = useState(null)
   const [thinking, setThinking] = useState(false)
   const [notice, setNotice] = useState('')
+  const [paused, setPaused] = useState(false)
   const gameRef = useRef(game)
   const playSequenceRef = useRef(null)
   const deviceTurnRef = useRef(false)
   const deviceColor = opponent(playerColor)
   const vsDevice = opponentType === 'device'
-  const humanTurn = !vsDevice || game.turn === playerColor
+  const vsDemo = opponentType === 'demo'
+  const autoPlay = vsDevice || vsDemo
+  const humanTurn = !autoPlay || (vsDevice && game.turn === playerColor)
 
   useEffect(() => {
     gameRef.current = game
@@ -207,6 +214,7 @@ function DamaGame({
     setBusy(false)
     setThinking(false)
     setNotice('')
+    setPaused(false)
     setConfirmAction(null)
     deviceTurnRef.current = false
   }
@@ -240,7 +248,10 @@ function DamaGame({
   })
 
   useEffect(() => {
-    if (!vsDevice || game.status !== 'playing' || game.turn !== deviceColor) {
+    if (!autoPlay || paused || game.status !== 'playing') {
+      return undefined
+    }
+    if (vsDevice && game.turn !== deviceColor) {
       return undefined
     }
     if (deviceTurnRef.current) return undefined
@@ -276,7 +287,7 @@ function DamaGame({
       cancelled = true
       deviceTurnRef.current = false
     }
-  }, [deviceColor, game.status, game.turn, level, vsDevice])
+  }, [autoPlay, deviceColor, game.status, game.turn, level, paused, vsDevice])
 
   const renderedPieces = [
     ...currentBoard
@@ -289,17 +300,23 @@ function DamaGame({
     <div className="game-shell">
       <header className="game-hud">
         <div className="hud-status">
-          <strong>{statusText(game, thinking)}</strong>
+          <strong>{statusText(game, thinking, paused, vsDemo)}</strong>
           <span>
             Gold {16 - game.captured[WHITE]} · Black {16 - game.captured[BLACK]}
-            {vsDevice ? ` · ${getLevel(level).label}` : ''}
+            {autoPlay ? ` · ${getLevel(level).label}` : ''}
           </span>
           {notice ? <span>{notice}</span> : null}
         </div>
         <div className="hud-actions">
-          <button type="button" onClick={() => setConfirmAction('draw')}>
-            Draw
-          </button>
+          {vsDemo ? (
+            <button type="button" onClick={() => setPaused((current) => !current)}>
+              {paused ? 'Resume' : 'Pause'}
+            </button>
+          ) : (
+            <button type="button" onClick={() => setConfirmAction('draw')}>
+              Draw
+            </button>
+          )}
           <button type="button" onClick={() => setConfirmAction('new')}>
             New
           </button>
@@ -373,6 +390,9 @@ function DamaGame({
               ) : null}
               <button type="button" onClick={resetGame}>
                 Play again
+              </button>
+              <button type="button" onClick={() => navigate('/')}>
+                Exit
               </button>
             </div>
           </div>

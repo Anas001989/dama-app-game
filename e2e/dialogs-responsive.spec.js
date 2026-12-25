@@ -54,6 +54,7 @@ for (const viewport of VIEWPORTS) {
     await expectFitsViewport(page.locator('.result-banner'), page)
     await expectFullyVisible(page.getByRole('button', { name: 'Cancel' }), page)
     await expectFullyVisible(page.getByRole('button', { name: 'Play again' }), page)
+    await expectFullyVisible(page.locator('.result-banner').getByRole('button', { name: 'Exit' }), page)
     await page.getByRole('button', { name: 'Cancel' }).click()
 
     await page.getByRole('button', { name: 'Side' }).click()
@@ -61,5 +62,16 @@ for (const viewport of VIEWPORTS) {
     await expectFullyVisible(page.getByRole('button', { name: 'Gold' }), page)
     await expectFullyVisible(page.getByRole('button', { name: 'Black' }), page)
     await expectFullyVisible(page.getByRole('button', { name: 'Back to game' }), page)
+
+    const backToGame = page.getByRole('button', { name: 'Back to game' })
+    const sideDialog = page.locator('.side-overlay .side-select')
+    const buttonBefore = await backToGame.boundingBox()
+    const dialogBefore = await sideDialog.boundingBox()
+    await backToGame.hover()
+    const buttonAfter = await backToGame.boundingBox()
+    const dialogAfter = await sideDialog.boundingBox()
+    expect(buttonAfter.width).toBeCloseTo(buttonBefore.width, 0)
+    expect(buttonAfter.height).toBeCloseTo(buttonBefore.height, 0)
+    expect(dialogAfter.height).toBeCloseTo(dialogBefore.height, 0)
   })
 }

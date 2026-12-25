@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test'
 
 const OPTIONS = [
   'Play with device',
-  'Play Online',
   'Two players',
-  'Demo',
+  'Device VS Device',
+  'Play Online',
   'Settings',
   'Info',
 ]
@@ -32,11 +32,14 @@ async function expectFitsViewport(locator, page) {
 test('home shows the planned menu options', async ({ page }) => {
   await page.goto('/')
 
+  await expect(page.locator('.home a')).toHaveText(OPTIONS)
+
   for (const label of OPTIONS) {
     await expect(page.getByRole('link', { name: label })).toBeVisible()
   }
 
   await expect(page.getByRole('link', { name: 'Board' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Demo' })).toHaveCount(0)
 })
 
 test('home menu opens Play Online', async ({ page }) => {
