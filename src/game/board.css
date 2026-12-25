@@ -15,6 +15,7 @@
 }
 
 .side-select,
+.level-select,
 .result-banner,
 .confirm-dialog {
   box-sizing: border-box;
@@ -41,12 +42,14 @@
 }
 
 .side-select h1,
+.level-select h1,
 .result-banner p {
   margin: 0 0 10px;
   font-size: clamp(24px, 6vw, 40px);
 }
 
-.side-select p {
+.side-select p,
+.level-select p {
   margin: 0 0 clamp(14px, 3vw, 22px);
   color: #d8c7a4;
 }
@@ -78,8 +81,32 @@
   color: #f4e7c5;
 }
 
-.side-card.current {
+.side-card.current,
+.level-card.current {
   box-shadow: 0 0 0 2px rgba(215, 181, 106, 0.7);
+}
+
+.level-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(8px, 2vw, 10px);
+}
+
+.level-card {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(10px, 2.6vw, 14px) 12px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4e7c5;
+  cursor: pointer;
+  font: inherit;
+}
+
+.level-card:hover,
+.level-card:focus-visible {
+  background: rgba(215, 181, 106, 0.28);
 }
 
 .side-overlay {
@@ -400,6 +427,7 @@
   }
 
   .side-select,
+  .level-select,
   .result-banner,
   .confirm-dialog {
     max-height: min(96dvh, 100%);
@@ -412,18 +440,21 @@
   }
 
   .side-select h1,
+  .level-select h1,
   .result-banner p,
   .confirm-dialog #confirm-title {
     margin-bottom: 6px;
     font-size: clamp(20px, 5.5vh, 28px);
   }
 
-  .side-select p {
+  .side-select p,
+  .level-select p {
     margin-bottom: 10px;
     font-size: 14px;
   }
 
-  .side-card {
+  .side-card,
+  .level-card {
     gap: 6px;
     padding: 8px;
     border-radius: 14px;
@@ -441,6 +472,16 @@
 
   .confirm-actions {
     margin-top: 12px;
+  }
+
+  .level-actions {
+    gap: 6px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 520px) {
+  .level-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

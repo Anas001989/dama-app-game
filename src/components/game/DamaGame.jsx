@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { BLACK, WHITE, colOf, rowOf } from '../../game/constants.js'
+import { chooseMove, getLevel, shouldAcceptDraw } from '../../game/ai.js'
+import { BLACK, WHITE, colOf, opponent, rowOf } from '../../game/constants.js'
 import {
   agreeDraw,
   applyMove,
@@ -28,7 +29,7 @@ function viewIndex(index, flipped) {
   return flipped ? 63 - index : index
 }
 
-function statusText(game) {
+function statusText(game, thinking) {
   if (game.status === 'white-win') return 'Gold wins'
   if (game.status === 'black-win') return 'Black wins'
   if (game.status === 'draw') {
@@ -36,6 +37,7 @@ function statusText(game) {
     if (game.drawReason === 'repetition') return 'Draw: threefold repetition'
     return 'Draw by agreement'
   }
+  if (thinking) return 'Device is thinking'
   return game.turn === WHITE ? 'Gold to move' : 'Black to move'
 }
 
@@ -48,10 +50,16 @@ function findCompletedMove(board, turn, from, steps) {
   )
 }
 
-function DamaGame({ playerColor, onChangeSide }) {
+function DamaGame({
+  playerColor,
+  onChangeSide,
+  opponentType = 'human',
+  level = 'medium',
+  initialGame = null,
+}) {
   const navigate = useNavigate()
   const flipped = playerColor === WHITE
-  const [game, setGame] = useState(() => createGame(playerColor))
+  const [game, setGame] = useState(() => initialGame ?? createGame(playerColor))
   const [selected, setSelected] = useState(null)
   const [pathSteps, setPathSteps] = useState([])
   const [visualBoard, setVisualBoard] = useState(game.board)
@@ -60,7 +68,14 @@ function DamaGame({ playerColor, onChangeSide }) {
   const [multiCapture, setMultiCapture] = useState(false)
   const [pulse, setPulse] = useState([])
   const [confirmAction, setConfirmAction] = useState(null)
+  const [thinking, setThinking] = useState(false)
+  const [notice, setNotice] = useState('')
   const gameRef = useRef(game)
+  const playSequenceRef = useRef(null)
+  const deviceTurnRef = useRef(false)
+  const deviceColor = opponent(playerColor)
+  const vsDevice = opponentType === 'device'
+  const humanTurn = !vsDevice || game.turn === playerColor
 
   useEffect(() => {
     gameRef.current = game
@@ -135,8 +150,19 @@ function DamaGame({ playerColor, onChangeSide }) {
     setBusy(false)
   }
 
+  async function playSequence(from, sequenceSteps) {
+    setBusy(true)
+    const steps = []
+    for (const step of sequenceSteps) {
+      steps.push(step)
+      await animateStep(step, steps)
+    }
+    await finishMove(from, steps)
+    setBusy(false)
+  }
+
   async function handleSquareClick(index) {
-    if (busy || game.status !== 'playing') return
+    if (busy || thinking || game.status !== 'playing' || !humanTurn) return
 
     const piece = currentBoard[index]
 
@@ -179,7 +205,10 @@ function DamaGame({ playerColor, onChangeSide }) {
     setFading([])
     setMultiCapture(false)
     setBusy(false)
+    setThinking(false)
+    setNotice('')
     setConfirmAction(null)
+    deviceTurnRef.current = false
   }
 
   function confirmPendingAction() {
@@ -188,6 +217,11 @@ function DamaGame({ playerColor, onChangeSide }) {
       return
     }
     if (confirmAction === 'draw') {
+      if (vsDevice && !shouldAcceptDraw(gameRef.current, deviceColor)) {
+        setNotice('The device declined the draw.')
+        setConfirmAction(null)
+        return
+      }
       setGame((current) => agreeDraw(current))
       setConfirmAction(null)
       return
@@ -201,6 +235,49 @@ function DamaGame({ playerColor, onChangeSide }) {
     setGame((current) => cancelAgreedDraw(current))
   }
 
+  useEffect(() => {
+    playSequenceRef.current = playSequence
+  })
+
+  useEffect(() => {
+    if (!vsDevice || game.status !== 'playing' || game.turn !== deviceColor) {
+      return undefined
+    }
+    if (deviceTurnRef.current) return undefined
+
+    let cancelled = false
+    deviceTurnRef.current = true
+
+    async function playDeviceTurn() {
+      setThinking(true)
+      setBusy(true)
+      await wait(280)
+      if (cancelled) {
+        setThinking(false)
+        setBusy(false)
+        deviceTurnRef.current = false
+        return
+      }
+
+      const move = chooseMove(gameRef.current, level)
+      setThinking(false)
+      if (!move || cancelled) {
+        setBusy(false)
+        deviceTurnRef.current = false
+        return
+      }
+
+      await playSequenceRef.current(move.from, move.steps)
+      deviceTurnRef.current = false
+    }
+
+    playDeviceTurn()
+    return () => {
+      cancelled = true
+      deviceTurnRef.current = false
+    }
+  }, [deviceColor, game.status, game.turn, level, vsDevice])
+
   const renderedPieces = [
     ...currentBoard
       .map((piece, index) => (piece ? { ...piece, at: index } : null))
@@ -212,10 +289,12 @@ function DamaGame({ playerColor, onChangeSide }) {
     <div className="game-shell">
       <header className="game-hud">
         <div className="hud-status">
-          <strong>{statusText(game)}</strong>
+          <strong>{statusText(game, thinking)}</strong>
           <span>
             Gold {16 - game.captured[WHITE]} · Black {16 - game.captured[BLACK]}
+            {vsDevice ? ` · ${getLevel(level).label}` : ''}
           </span>
+          {notice ? <span>{notice}</span> : null}
         </div>
         <div className="hud-actions">
           <button type="button" onClick={() => setConfirmAction('draw')}>
@@ -308,7 +387,9 @@ function DamaGame({ playerColor, onChangeSide }) {
               {confirmAction === 'new'
                 ? 'This will start a new game.'
                 : confirmAction === 'draw'
-                  ? 'This will end the game as a draw.'
+                  ? vsDevice
+                    ? 'This will ask the device to agree a draw.'
+                    : 'This will end the game as a draw.'
                   : 'This will leave the current game.'}
             </p>
             <div className="confirm-actions">
