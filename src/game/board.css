@@ -16,6 +16,7 @@
 
 .side-select,
 .level-select,
+.coming-soon,
 .result-banner,
 .confirm-dialog {
   box-sizing: border-box;
@@ -43,6 +44,7 @@
 
 .side-select h1,
 .level-select h1,
+.coming-soon h1,
 .result-banner p {
   margin: 0 0 10px;
   font-size: clamp(24px, 6vw, 40px);
@@ -428,6 +430,7 @@
 
   .side-select,
   .level-select,
+  .coming-soon,
   .result-banner,
   .confirm-dialog {
     max-height: min(96dvh, 100%);
@@ -441,6 +444,7 @@
 
   .side-select h1,
   .level-select h1,
+  .coming-soon h1,
   .result-banner p,
   .confirm-dialog #confirm-title {
     margin-bottom: 6px;
